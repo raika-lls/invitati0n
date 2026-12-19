@@ -65,7 +65,7 @@ button{font:inherit;-webkit-tap-highlight-color:transparent}
 .thanks{margin:8px 0 17px;color:#ddcbb1;font-size:13px;line-height:1.7}
 .action-row{display:flex;flex-direction:column;align-items:center;gap:11px}
 .action{width:min(100%,350px);min-height:49px;border:1px solid #b99a70;border-radius:30px;background:#f0e4ce;color:#452027;padding:12px 18px;font-size:12px;font-weight:500;line-height:1.5;cursor:pointer;overflow-wrap:anywhere}
-.action.secondary{background:transparent;color:#ead8bd;border-color:#9b745e}
+.action.secondary{background:transparent;color:#ead8bd;border-color:#9b745e}.map-link{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .action:active{transform:scale(.985)}
 .action:focus-visible,.toolbar-button:focus-visible,.tap:focus-visible{outline:2px solid #f5d9a3;outline-offset:3px}
 .notice{min-height:20px;margin:10px 0 0;color:#e4cfad;font-size:12px;line-height:1.5}
