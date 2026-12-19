@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#26080b">
 <meta name="description" content="Бахтияр мен Нұриланың үйлену тойына шақыру">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://invitation-rsvp.YOUR-SUBDOMAIN.workers.dev; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Бахтияр &amp; Нұрила | Үйлену тойына шақыру</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -66,6 +66,15 @@
 <a class="action secondary map-link" id="tugis" href="https://2gis.kz/taraz/geo/70000001053490127" target="_blank" rel="noopener noreferrer" data-i18n="tugis">2GIS-те көру</a>
 </div>
 <p class="notice" id="notice" role="status" aria-live="polite"></p>
+<form class="rsvp" id="rsvp" novalidate>
+<p class="rsvp-title" data-i18n="rsvpTitle">Біз сізді күтеміз ♡</p>
+<p class="rsvp-sub" data-i18n="rsvpSub">Қатысуыңызды растауыңызды сұраймыз</p>
+<label class="field"><span data-i18n="nameLabel">Аты-жөніңіз (ФИО)</span><input id="rsvpName" name="name" type="text" maxlength="80" autocomplete="name" required></label>
+<label class="field"><span data-i18n="guestsLabel">Қанша адам келесіздер?</span><select id="rsvpGuests" name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+<input class="hp" id="rsvpWebsite" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button class="action rsvp-submit" id="rsvpSubmit" type="submit" data-i18n="rsvpSubmit">♡　Я буду</button>
+<p class="notice" id="rsvpNotice" role="status" aria-live="polite"></p>
+</form>
 <button class="scroll-hint" id="scrollHint" type="button" hidden aria-label="Төменге өту">⌄</button>
 </section>
 </main>

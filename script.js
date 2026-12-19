@@ -8,9 +8,14 @@ const translations={
 kk:{coverNames:"Бахтияр & Нұрила",coverText:"Сізді ерекше күніміздің куәсі болуға шақырамыз",tap:"Экранға басыңыз",small:"Қуанышымызға ортақ болыңыз",greeting:"Құрметті қонақ!",message:"Сізді Бахтияр мен Нұриланың үйлену тойына арналған ақ дастарханымыздың қадірлі қонағы болуға шақырамыз!",names:"Бахтияр <span>&amp;</span> Нұрила",dateLabel:"Күні",date:"23 наурыз 2027 жыл",timeLabel:"Уақыты",time:"18:00",placeLabel:"Мейрамхана",venue:"«Інжу-Маржан» мейрамханасы",addressLabel:"Мекенжайы",address:eventInfo.addressKk,sign:"Ізгі ниетпен, той иелері",thanks:"Қуанышымызды бірге бөліскеніңізге қуаныштымыз!",copy:"♡　Күні, уақыты және мекенжайын көшіру",tugis:"2GIS-те көру",copied:"Шақыру мәліметтері көшірілді ✓",copyError:"Көшіру мүмкін болмады. Қайта көріңіз.",calendarDone:"Күнтізбе файлы дайын ✓",soundOn:"Қосулы",soundOff:"Өшірулі"},
 ru:{coverNames:"Бахтияр & Нурила",coverText:"Приглашаем вас разделить с нами этот особенный день",tap:"Нажмите на экран",small:"Разделите с нами этот счастливый день",greeting:"Дорогой гость!",message:"Приглашаем вас стать дорогим гостем на свадебном торжестве Бахтияра и Нурилы!",names:"Бахтияр <span>&amp;</span> Нурила",dateLabel:"Дата",date:"23 марта 2027 года",timeLabel:"Время",time:"18:00",placeLabel:"Ресторан",venue:"Ресторан «Инжу Маржан»",addressLabel:"Адрес",address:eventInfo.addressRu,sign:"С теплом и уважением, семьи молодожёнов",thanks:"Будем счастливы разделить этот день вместе с вами!",copy:"♡　Скопировать дату, время и адрес",tugis:"Посмотреть в 2GIS",copied:"Данные приглашения скопированы ✓",copyError:"Не удалось скопировать. Попробуйте ещё раз.",calendarDone:"Файл календаря готов ✓",soundOn:"Включена",soundOff:"Выключена"}
 };
+/* Адрес воркера (без токена!). После деплоя замените YOUR-SUBDOMAIN и обновите connect-src в index.html. */
+const RSVP_ENDPOINT="https://invitation-rsvp.YOUR-SUBDOMAIN.workers.dev/rsvp";
+Object.assign(translations.kk,{rsvpTitle:"Біз сізді күтеміз ♡",rsvpSub:"Қатысуыңызды растауыңызды сұраймыз",nameLabel:"Аты-жөніңіз (ФИО)",guestsLabel:"Қанша адам келесіздер?",namePh:"Мысалы: Асанов Әли",rsvpSubmit:"♡　Я буду",rsvpUpdate:"♡　Жауапты жаңарту",sending:"Жіберілуде…",sent:"Рахмет! Жауабыңыз қабылданды ✓",updated:"Жауабыңыз жаңартылды ✓",sameAnswer:"Бұл жауап бұрыннан сақталған ✓",badName:"Аты-жөніңізді толық жазыңыз (тек әріптер).",rsvpError:"Жіберу мүмкін болмады. Қайта көріңіз.",rateLimited:"Тым жиі жіберілді. Сәл күтіп, қайта көріңіз."});
+Object.assign(translations.ru,{rsvpTitle:"Мы вас ждём ♡",rsvpSub:"Просим подтвердить ваше присутствие",nameLabel:"Ваше ФИО",guestsLabel:"Сколько человек придёт?",namePh:"Например: Асанов Али",rsvpSubmit:"♡　Я буду",rsvpUpdate:"♡　Обновить ответ",sending:"Отправляем…",sent:"Спасибо! Ваш ответ получен ✓",updated:"Ответ обновлён ✓",sameAnswer:"Такой ответ уже сохранён ✓",badName:"Укажите ФИО полностью (только буквы).",rsvpError:"Не удалось отправить. Попробуйте ещё раз.",rateLimited:"Слишком много попыток. Подождите немного и попробуйте снова."});
 function applyLanguage(){
  const data=translations[lang];document.documentElement.lang=lang;
  document.querySelectorAll("[data-i18n]").forEach(el=>{const value=data[el.dataset.i18n];if(value!==undefined)el.innerHTML=value});
+ $("rsvpName").placeholder=data.namePh;
  languageBtn.textContent=lang==="kk"?"RU":"ҚАЗ";
  languageBtn.setAttribute("aria-label",lang==="kk"?"Переключить на русский":"Қазақ тіліне ауысу");
  soundLabel.textContent=musicMuted?data.soundOff:data.soundOn;
@@ -62,6 +67,46 @@ async function copyText(text){
 $("copy").addEventListener("click",async()=>{
  const d=translations[lang];const content=(lang==="kk"?"Үйлену тойына шақыру":"Свадебное приглашение")+"\n"+d.dateLabel+": "+d.date+"\n"+d.timeLabel+": "+d.time+"\n"+d.placeLabel+": "+d.venue+"\n"+d.addressLabel+": "+d.address;
  try{await copyText(content);notice.textContent=d.copied}catch(error){notice.textContent=d.copyError}
+});
+/* ---------- RSVP ---------- */
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function getClientId(){
+ let id=store.get("rsvpClientId");
+ if(!id||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)){
+  if(window.crypto&&crypto.randomUUID)id=crypto.randomUUID();
+  else{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,"0")).join("");id=h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20)}
+  store.set("rsvpClientId",id);
+ }
+ return id;
+}
+const rsvpForm=$("rsvp"),rsvpName=$("rsvpName"),rsvpGuests=$("rsvpGuests"),rsvpSubmit=$("rsvpSubmit"),rsvpNotice=$("rsvpNotice");
+const NAME_RE=/^[\p{L}\p{M}][\p{L}\p{M} .'’-]*$/u;
+function setSubmitLabel(){rsvpSubmit.dataset.i18n=store.get("rsvpSent")?"rsvpUpdate":"rsvpSubmit";rsvpSubmit.innerHTML=translations[lang][rsvpSubmit.dataset.i18n]}
+(function restore(){
+ const n=store.get("rsvpName"),g=store.get("rsvpGuestsValue");
+ if(n)rsvpName.value=n;
+ if(g&&[...rsvpGuests.options].some(o=>o.value===g))rsvpGuests.value=g;
+ setSubmitLabel();
+})();
+languageBtn.addEventListener("click",setSubmitLabel);
+rsvpForm.addEventListener("submit",async event=>{
+ event.preventDefault();
+ const d=translations[lang],name=rsvpName.value.normalize("NFKC").trim().replace(/\s+/g," "),guests=Number(rsvpGuests.value);
+ rsvpName.removeAttribute("aria-invalid");
+ if(name.length<2||name.length>80||!NAME_RE.test(name)){rsvpName.setAttribute("aria-invalid","true");rsvpNotice.textContent=d.badName;rsvpName.focus();return}
+ rsvpSubmit.disabled=true;rsvpNotice.textContent=d.sending;
+ const controller=new AbortController(),timer=window.setTimeout(()=>controller.abort(),12000);
+ try{
+  const res=await fetch(RSVP_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,guests,clientId:getClientId(),website:$("rsvpWebsite").value}),signal:controller.signal,credentials:"omit",referrerPolicy:"no-referrer"});
+  if(res.status===429){rsvpNotice.textContent=d.rateLimited;return}
+  const out=await res.json().catch(()=>({}));
+  if(!res.ok||!out.ok)throw new Error("rsvp failed");
+  const wasSent=!!store.get("rsvpSent");
+  store.set("rsvpSent","1");store.set("rsvpName",name);store.set("rsvpGuestsValue",String(guests));
+  rsvpNotice.textContent=out.updated===false&&wasSent?d.sameAnswer:(out.updated?d.updated:d.sent);
+  setSubmitLabel();
+ }catch(error){rsvpNotice.textContent=d.rsvpError}
+ finally{window.clearTimeout(timer);rsvpSubmit.disabled=false}
 });
 scrollHint.addEventListener("click",()=>actions.scrollIntoView({behavior:"smooth",block:"center"}));
 window.addEventListener("pagehide",()=>{if(musicTimer)window.clearInterval(musicTimer);if(audioCtx&&audioCtx.state!=="closed")audioCtx.close().catch(()=>{})});

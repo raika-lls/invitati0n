@@ -69,6 +69,19 @@ button{font:inherit;-webkit-tap-highlight-color:transparent}
 .action:active{transform:scale(.985)}
 .action:focus-visible,.toolbar-button:focus-visible,.tap:focus-visible{outline:2px solid #f5d9a3;outline-offset:3px}
 .notice{min-height:20px;margin:10px 0 0;color:#e4cfad;font-size:12px;line-height:1.5}
+.rsvp{width:min(100%,350px);margin:26px auto 6px;padding:22px 18px 16px;border:1px solid #9b745e88;border-radius:22px;background:#2a070b99;text-align:left}
+.rsvp-title{margin:0;text-align:center;color:#f4e8d4;font-size:22px;font-style:italic;font-weight:500;line-height:1.3}
+.rsvp-sub{margin:6px 0 16px;text-align:center;color:#ddcbb1;font-size:12px;line-height:1.6}
+.field{display:block;margin:0 0 13px}
+.field span{display:block;margin:0 0 6px;color:#d8bd91;font-size:11px;font-weight:500;letter-spacing:.03em}
+.field input,.field select{width:100%;height:46px;padding:0 14px;border:1px solid #b99a70;border-radius:14px;background:#f0e4ce;color:#452027;font:400 16px "Noto Serif",Georgia,serif;appearance:none;-webkit-appearance:none}
+.field select{background-image:linear-gradient(45deg,transparent 50%,#7a4a40 50%),linear-gradient(135deg,#7a4a40 50%,transparent 50%);background-position:calc(100% - 20px) 20px,calc(100% - 15px) 20px;background-size:5px 5px;background-repeat:no-repeat}
+.field input:focus-visible,.field select:focus-visible{outline:2px solid #f5d9a3;outline-offset:2px}
+.field input[aria-invalid="true"]{border-color:#e08a8a;box-shadow:0 0 0 2px #e08a8a55}
+.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0;pointer-events:none}
+.rsvp-submit{display:block;width:100%;margin-top:6px}
+.rsvp-submit:disabled{opacity:.6;cursor:wait}
+.rsvp .notice{text-align:center}
 .scroll-hint{display:block;margin:0 auto;border:0;background:transparent;color:#e7cda8;font-size:33px;line-height:1;animation:downNudge 1.6s ease-in-out infinite}
 .scroll-hint[hidden]{display:none}
 @keyframes downNudge{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(7px);opacity:1}}
