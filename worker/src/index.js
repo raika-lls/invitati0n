@@ -246,7 +246,8 @@ export default {
     if (!(request.headers.get("Content-Type") || "").includes("application/json")) {
       return reply({ error: "bad_request" }, 415, cors);
     }
-    if (!env.BOT_TOKEN || !env.CHAT_ID) return reply({ error: "not_configured" }, 500, cors);
+    const missing = ["BOT_TOKEN", "CHAT_ID"].filter((k) => !env[k]);
+    if (missing.length) return reply({ error: "not_configured", missing }, 500, cors);
 
     try {
       return await handleRsvp(request, env, cors);
