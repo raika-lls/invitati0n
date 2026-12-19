@@ -47,9 +47,9 @@ function openLetter(){
  if(opened)return;
  opened=true;hint.classList.remove("visible");seal.classList.add("gone");
  flap.classList.add("open");
- window.setTimeout(()=>paper.classList.add("lifted"),360);
- window.setTimeout(()=>wrap.classList.add("falling"),1500);
- window.setTimeout(()=>actions.classList.add("visible"),2650);
+ window.setTimeout(()=>{document.body.appendChild(paper);paper.classList.add("lifted")},360);
+ window.setTimeout(()=>wrap.classList.add("falling"),2150);
+ window.setTimeout(()=>actions.classList.add("visible"),3650);
 }
 intro.addEventListener("click",begin);
 wrap.addEventListener("pointerdown",event=>{
