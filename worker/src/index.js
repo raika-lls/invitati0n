@@ -229,6 +229,14 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // Диагностика: показывает только «настроено / нет», сами значения никогда.
+    if (url.pathname === "/health" && request.method === "GET") {
+      return reply(
+        { ok: true, BOT_TOKEN: !!env.BOT_TOKEN, CHAT_ID: !!env.CHAT_ID, KV: !!env.RSVP, ASSETS: !!env.ASSETS },
+        200,
+      );
+    }
+
     // Всё, кроме /rsvp, — это файлы сайта.
     if (url.pathname !== "/rsvp") {
       if (env.ASSETS) return env.ASSETS.fetch(request);
