@@ -23,3 +23,11 @@ TIMEZONE = "Asia/Almaty"
 # Без id: Cloudflare создаст хранилище сам при деплое.
 [[kv_namespaces]]
 binding = "RSVP"
+
+# Лимит запросов: не более 10 за 10 секунд с одного IP (не использует KV).
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 10
+  period = 10

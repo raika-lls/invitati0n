@@ -5,8 +5,6 @@
 
 const TG_API = "https://api.telegram.org";
 const KEEP_SECONDS = 60 * 60 * 24 * 200; // хранить записи ~200 дней
-const RATE_LIMIT_PER_HOUR = 15; // запросов с одного IP в час
-const GLOBAL_LIMIT_PER_HOUR = 300; // запросов на весь воркер в час
 const MAX_BODY_BYTES = 2048;
 const MAX_GUESTS = 10;
 
@@ -76,14 +74,21 @@ function renderCard(rec, tz) {
 }
 
 // Вызов Telegram. Токен не попадает ни в логи, ни в ответ клиенту.
-async function telegram(env, method, payload) {
+// При кратковременном 429 от Telegram один раз повторяем после паузы.
+async function telegram(env, method, payload, attempt = 0) {
   try {
     const res = await fetch(`${TG_API}/bot${env.BOT_TOKEN}/${method}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    return await res.json();
+    const data = await res.json();
+    const wait = Number(data?.parameters?.retry_after);
+    if (!data.ok && res.status === 429 && attempt === 0 && wait > 0 && wait <= 3) {
+      await new Promise((r) => setTimeout(r, wait * 1000 + 100));
+      return telegram(env, method, payload, 1);
+    }
+    return data;
   } catch {
     return { ok: false, description: "network error" };
   }
@@ -120,19 +125,17 @@ function validate(data) {
   return { name, guests, clientId: clientId.toLowerCase() };
 }
 
-async function bump(env, key, limit) {
-  const used = Number(await kvGet(env, key)) || 0;
-  if (used >= limit) return true;
-  await kvPut(env, key, String(used + 1), 3700);
-  return false;
-}
-
+// Лимит запросов: встроенный лимитер Cloudflare (не тратит записи в KV).
+// Если он не подключён, запросы не блокируются (остальные проверки остаются).
 async function rateLimited(env, request) {
-  if (!env.RSVP) return false;
+  if (!env.LIMITER) return false;
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  const bucket = Math.floor(Date.now() / 3_600_000);
-  if (await bump(env, `rl:g:${bucket}`, GLOBAL_LIMIT_PER_HOUR)) return true;
-  return bump(env, `rl:${await sha256Hex(ip)}:${bucket}`, RATE_LIMIT_PER_HOUR);
+  try {
+    const { success } = await env.LIMITER.limit({ key: await sha256Hex(ip) });
+    return !success;
+  } catch {
+    return false;
+  }
 }
 
 async function handleRsvp(request, env, cors) {
