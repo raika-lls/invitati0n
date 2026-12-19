@@ -1,0 +1,16 @@
+name = "invitati0n"
+main = "worker/src/index.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+[vars]
+# Адрес сайта БЕЗ пути и без слэша в конце.
+ALLOWED_ORIGIN = "https://raika-lls.github.io"
+TIMEZONE = "Asia/Almaty"
+
+# BOT_TOKEN и CHAT_ID сюда НЕ пишем: они задаются в Cloudflare
+# (Settings -> Variables and Secrets, тип Secret).
+
+# Без id: Cloudflare создаст хранилище сам при деплое.
+[[kv_namespaces]]
+binding = "RSVP"
