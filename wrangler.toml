@@ -2,10 +2,19 @@ name = "invitati0n"
 main = "worker/src/index.js"
 compatibility_date = "2026-01-01"
 workers_dev = true
+# Не удалять переменные, добавленные вручную в панели Cloudflare.
+keep_vars = true
+
+# Сайт (index.html, style.css, script.js) раздаётся из корня репозитория.
+# Файлы воркера и конфиги исключены в .assetsignore.
+# Запрос на /rsvp файла не находит и уходит в воркер.
+[assets]
+directory = "."
+binding = "ASSETS"
 
 [vars]
-# Адрес сайта БЕЗ пути и без слэша в конце.
-ALLOWED_ORIGIN = "https://raika-lls.github.io"
+# Адреса сайта через запятую: без пути и без слэша в конце.
+ALLOWED_ORIGIN = "https://invitati0n.plantmeet-raika.workers.dev,https://raika-lls.github.io"
 TIMEZONE = "Asia/Almaty"
 
 # BOT_TOKEN и CHAT_ID сюда НЕ пишем: они задаются в Cloudflare

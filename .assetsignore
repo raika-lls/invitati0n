@@ -1,0 +1,16 @@
+# Эти файлы НЕ публикуются как часть сайта
+wrangler.toml
+wrangler.json
+wrangler.jsonc
+.assetsignore
+.gitignore
+worker
+worker/**
+node_modules
+.git
+.wrangler
+.dev.vars
+.env
+*.md
+package.json
+package-lock.json

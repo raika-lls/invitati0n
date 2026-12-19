@@ -1,10 +1,12 @@
 // Cloudflare Worker: принимает подтверждения гостей и пересылает в Telegram.
-// Токен бота и chat_id хранятся ТОЛЬКО в секретах воркера (wrangler secret put),
+// Токен бота и chat_id хранятся ТОЛЬКО в секретах воркера (Variables and Secrets),
 // в браузер и в репозиторий они никогда не попадают.
+// Статические файлы сайта отдаёт Cloudflare (assets); воркер вызывается только для /rsvp.
 
 const TG_API = "https://api.telegram.org";
 const KEEP_SECONDS = 60 * 60 * 24 * 200; // хранить записи ~200 дней
 const RATE_LIMIT_PER_HOUR = 15; // запросов с одного IP в час
+const GLOBAL_LIMIT_PER_HOUR = 300; // запросов на весь воркер в час
 const MAX_BODY_BYTES = 2048;
 const MAX_GUESTS = 10;
 
@@ -46,13 +48,17 @@ async function sha256Hex(text) {
 }
 
 function formatTime(ts, tz) {
-  return new Intl.DateTimeFormat("ru-RU", {
-    timeZone: tz,
-    day: "2-digit",
-    month: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(ts));
+  try {
+    return new Intl.DateTimeFormat("ru-RU", {
+      timeZone: tz,
+      day: "2-digit",
+      month: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(ts));
+  } catch {
+    return new Date(ts).toISOString(); // неверно указанная таймзона не должна ронять ответ
+  }
 }
 
 function renderCard(rec, tz) {
@@ -65,6 +71,7 @@ function renderCard(rec, tz) {
     `🟢 <b>Актуальный ответ</b> · ${formatTime(rec.updatedAt, tz)}`,
   ];
   if (rec.version > 1) lines.push(`🔄 Изменений: ${rec.version - 1}`);
+  if (rec.dupe) lines.push("⚠️ Это имя уже есть в списке (ответ с другого устройства)");
   return lines.join("\n");
 }
 
@@ -82,6 +89,25 @@ async function telegram(env, method, payload) {
   }
 }
 
+// Хранилище необязательно: если KV не подключён, ответы всё равно доходят
+// (просто без правки прежнего сообщения и без лимитов).
+const kvGet = async (env, key, type) => {
+  if (!env.RSVP) return null;
+  try {
+    return await env.RSVP.get(key, type);
+  } catch {
+    return null;
+  }
+};
+const kvPut = async (env, key, value, ttl) => {
+  if (!env.RSVP) return;
+  try {
+    await env.RSVP.put(key, value, { expirationTtl: ttl });
+  } catch {
+    /* хранилище недоступно — не роняем запрос */
+  }
+};
+
 function validate(data) {
   if (!data || typeof data !== "object") return null;
   const name =
@@ -94,18 +120,25 @@ function validate(data) {
   return { name, guests, clientId: clientId.toLowerCase() };
 }
 
+async function bump(env, key, limit) {
+  const used = Number(await kvGet(env, key)) || 0;
+  if (used >= limit) return true;
+  await kvPut(env, key, String(used + 1), 3700);
+  return false;
+}
+
 async function rateLimited(env, request) {
+  if (!env.RSVP) return false;
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   const bucket = Math.floor(Date.now() / 3_600_000);
-  const key = `rl:${await sha256Hex(ip)}:${bucket}`;
-  const used = Number(await env.RSVP.get(key)) || 0;
-  if (used >= RATE_LIMIT_PER_HOUR) return true;
-  await env.RSVP.put(key, String(used + 1), { expirationTtl: 3700 });
-  return false;
+  if (await bump(env, `rl:g:${bucket}`, GLOBAL_LIMIT_PER_HOUR)) return true;
+  return bump(env, `rl:${await sha256Hex(ip)}:${bucket}`, RATE_LIMIT_PER_HOUR);
 }
 
 async function handleRsvp(request, env, cors) {
   // 1. Размер и формат тела
+  const declared = Number(request.headers.get("Content-Length") || 0);
+  if (declared > MAX_BODY_BYTES) return reply({ error: "too_large" }, 413, cors);
   const raw = await request.text();
   if (raw.length > MAX_BODY_BYTES) return reply({ error: "too_large" }, 413, cors);
   let data;
@@ -133,13 +166,11 @@ async function handleRsvp(request, env, cors) {
   const idKey = `g:${input.clientId}`;
   const nameKey = `n:${await sha256Hex(normalizeName(input.name))}`;
 
-  // 5. Ищем предыдущий ответ: по устройству, а если нет — по имени (другой телефон).
-  let rec = null;
-  const byId = await env.RSVP.get(idKey, "json");
-  const byName = byId ? null : await env.RSVP.get(nameKey, "json");
-  const prev = byId || byName;
-
+  // 5. Прежний ответ ищем ТОЛЬКО по устройству (clientId — случайный UUID, его нельзя угадать).
+  // По имени чужой ответ изменить нельзя: иначе любой, кто знает ФИО гостя, мог бы подменить число.
+  const prev = await kvGet(env, idKey, "json");
   const now = Date.now();
+  let rec;
 
   if (prev) {
     if (prev.name === input.name && prev.guests === input.guests) {
@@ -156,7 +187,7 @@ async function handleRsvp(request, env, cors) {
     });
 
     if (edited.ok) {
-      // Правка сообщения не даёт уведомления, поэтому отдельно пингуем ответом на него.
+      // Правка сообщения не даёт push-уведомления, поэтому отдельно пингуем ответом на него.
       await telegram(env, "sendMessage", {
         chat_id: chatId,
         reply_to_message_id: prev.messageId,
@@ -175,13 +206,9 @@ async function handleRsvp(request, env, cors) {
       rec.messageId = sent.result.message_id;
     }
   } else {
-    rec = {
-      name: input.name,
-      guests: input.guests,
-      version: 1,
-      updatedAt: now,
-      messageId: 0,
-    };
+    // Такое имя уже отправлял другой человек/устройство? Не перезаписываем — помечаем в карточке.
+    const dupe = !!(await kvGet(env, nameKey));
+    rec = { name: input.name, guests: input.guests, version: 1, updatedAt: now, messageId: 0, dupe };
     const sent = await telegram(env, "sendMessage", {
       chat_id: chatId,
       text: renderCard(rec, tz),
@@ -189,14 +216,11 @@ async function handleRsvp(request, env, cors) {
     });
     if (!sent.ok) return reply({ error: "upstream" }, 502, cors);
     rec.messageId = sent.result.message_id;
+    if (!dupe) await kvPut(env, nameKey, input.clientId, KEEP_SECONDS);
   }
 
-  // 6. Запоминаем запись и по устройству, и по имени.
-  const value = JSON.stringify(rec);
-  await Promise.all([
-    env.RSVP.put(idKey, value, { expirationTtl: KEEP_SECONDS }),
-    env.RSVP.put(nameKey, value, { expirationTtl: KEEP_SECONDS }),
-  ]);
+  // 6. Запоминаем запись.
+  await kvPut(env, idKey, JSON.stringify(rec), KEEP_SECONDS);
 
   return reply({ ok: true, updated: rec.version > 1 }, 200, cors);
 }
@@ -204,15 +228,20 @@ async function handleRsvp(request, env, cors) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const origin = request.headers.get("Origin") || "";
-    const allowed = env.ALLOWED_ORIGIN;
 
-    // Разрешён только ваш сайт.
-    if (origin !== allowed) return reply({ error: "forbidden" }, 403);
+    // Всё, кроме /rsvp, — это файлы сайта.
+    if (url.pathname !== "/rsvp") {
+      if (env.ASSETS) return env.ASSETS.fetch(request);
+      return reply({ error: "not_found" }, 404);
+    }
+
+    // Разрешены только ваши сайты (список через запятую в ALLOWED_ORIGIN).
+    const origin = request.headers.get("Origin") || "";
+    const allowed = (env.ALLOWED_ORIGIN || "").split(",").map((s) => s.trim()).filter(Boolean);
+    if (!origin || !allowed.includes(origin)) return reply({ error: "forbidden" }, 403);
     const cors = corsHeaders(origin);
 
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
-    if (url.pathname !== "/rsvp") return reply({ error: "not_found" }, 404, cors);
     if (request.method !== "POST") return reply({ error: "method_not_allowed" }, 405, cors);
     if (!(request.headers.get("Content-Type") || "").includes("application/json")) {
       return reply({ error: "bad_request" }, 415, cors);
