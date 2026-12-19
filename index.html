@@ -2,70 +2,74 @@
 <html lang="kk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#250506">
-<meta name="description" content="Бахтияр мен Нұриланың үйлену тойына шақыру.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#26080b">
+<meta name="description" content="Бахтияр мен Нұриланың үйлену тойына шақыру">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Бахтияр &amp; Нұрила | Үйлену тойына шақыру</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script src="script.js" defer></script>
 </head>
 <body>
-<div class="desktop-note">Бұл шақыру мобильді телефоннан ашуға арналған. Сілтемені телефоныңыздан ашыңыз. ♡</div>
+<div class="desktop-note">Бұл шақыру телефоннан ашуға арналған. Сілтемені телефоныңыздан ашыңыз. ♡</div>
 <div class="mobile-app">
-<button class="language" id="language" type="button" aria-label="Change language">RU</button>
+<header class="toolbar" aria-label="Баптаулар">
+<button class="toolbar-button sound" id="sound" type="button" aria-label="Музыканы қосу немесе өшіру"><span class="music-icon">♫</span><span id="soundLabel">Қосулы</span></button>
+<button class="toolbar-button language" id="language" type="button" aria-label="Тілді ауыстыру">RU</button>
+</header>
 <main>
-<section class="stage" id="stage" aria-label="Wedding invitation">
-<div class="glow" aria-hidden="true"></div>
+<section class="stage" id="stage" aria-label="Үйлену тойына шақыру">
 <div class="intro" id="intro">
-<div class="eyebrow" data-i18n="eyebrow">WITH LOVE &amp; JOY</div>
+<p class="eyebrow" data-i18n="eyebrow">Махаббатпен және қуанышпен</p>
 <h1 data-i18n="coverNames">Бахтияр &amp; Нұрила</h1>
-<p data-i18n="coverText">Сізді ерекше күніміздің куәсі болуға шақырамыз</p>
-<button class="tap" type="button"><span>✧</span><span data-i18n="tap">ЭКРАНҒА БАСЫҢЫЗ</span><span>✧</span></button>
+<p class="cover-copy" data-i18n="coverText">Сізді ерекше күніміздің куәсі болуға шақырамыз</p>
+<button class="tap" type="button"><span class="sparkle">✧</span><span data-i18n="tap">Экранға басыңыз</span><span class="sparkle">✧</span></button>
 </div>
 <div class="envelope-wrap" id="wrap">
-<div class="heart-glow" id="heartGlow" aria-hidden="true"><span>♥</span><span>♡</span><span>♥</span><span>♡</span><span>♥</span><span>♡</span><span>♥</span></div>
 <div class="paper" id="paper">
-<div class="lace-top" aria-hidden="true">❧　✧　❧</div>
-<div class="small" data-i18n="small">ҚУАНЫШЫМЫЗҒА ОРТАҚ БОЛЫҢЫЗ</div>
+<div class="lace lace-top" aria-hidden="true"><span>❧</span><i>✧</i><span>❧</span></div>
+<p class="small" data-i18n="small">Қуанышымызға ортақ болыңыз</p>
 <h2 data-i18n="greeting">Құрметті қонақ!</h2>
 <div class="ornament" aria-hidden="true">❦</div>
 <p class="message" data-i18n="message">Сізді Бахтияр мен Нұриланың үйлену тойына арналған ақ дастарханымыздың қадірлі қонағы болуға шақырамыз!</p>
-<div class="names" data-i18n="names">Бахтияр <span>&amp;</span> Нұрила</div>
+<p class="names" data-i18n="names">Бахтияр <span>&amp;</span> Нұрила</p>
 <div class="rule"></div>
 <div class="details">
-<div class="detail"><span data-i18n="dateLabel">КҮНІ</span><strong data-i18n="date">23 наурыз 2027 жыл</strong></div>
-<div class="detail"><span data-i18n="timeLabel">УАҚЫТЫ</span><strong class="empty"></strong></div>
-<div class="detail"><span data-i18n="placeLabel">МЕЙРАМХАНА</span><strong data-i18n="venue">«Інжу-Маржан» мейрамханасы</strong></div>
-<div class="detail"><span data-i18n="addressLabel">МЕКЕНЖАЙЫ</span><strong data-i18n="address">Жамбыл даңғылы, 44, Тараз қаласы</strong></div>
+<div class="detail"><span data-i18n="dateLabel">Күні</span><strong data-i18n="date">23 наурыз 2027 жыл</strong></div>
+<div class="detail"><span data-i18n="timeLabel">Уақыты</span><strong data-i18n="time">18:00</strong></div>
+<div class="detail"><span data-i18n="placeLabel">Мейрамхана</span><strong data-i18n="venue">«Інжу-Маржан» мейрамханасы</strong></div>
+<div class="detail"><span data-i18n="addressLabel">Мекенжайы</span><strong data-i18n="address">Жамбыл даңғылы, 44, Тараз қаласы</strong></div>
 </div>
-<div class="sign" data-i18n="sign">Ізгі ниетпен, той иелері</div>
-<div class="lace-bottom" aria-hidden="true">✧　❧　✧</div>
+<p class="sign" data-i18n="sign">Ізгі ниетпен, той иелері</p>
+<div class="lace lace-bottom" aria-hidden="true"><span>❧</span><i>✧</i><span>❧</span></div>
 </div>
+<div class="heart-bloom" id="heartBloom" aria-hidden="true">♥</div>
 <div class="envelope" aria-hidden="true">
 <div class="envelope-back"></div>
+<div class="pocket-left"></div>
+<div class="pocket-right"></div>
+<div class="pocket-front"></div>
 <div class="flap" id="flap"></div>
-<div class="left"></div><div class="right"></div><div class="bottom"></div>
 <div class="seal" id="seal">✿</div>
 </div>
 <div class="hint" id="hint" aria-hidden="true"><span class="finger">☝🏻</span></div>
 </div>
 </section>
 <section class="actions" id="actions">
-<p data-i18n="thanks">Қуанышымызды бірге бөліскеніңізге қуаныштымыз!</p>
+<p class="thanks" data-i18n="thanks">Қуанышымызды бірге бөліскеніңізге қуаныштымыз!</p>
 <div class="action-row">
-<button class="action" id="copy" type="button" data-i18n="copy">♡ &nbsp; Күнін, уақытын және мекенжайын көшіру</button>
+<button class="action" id="copy" type="button" data-i18n="copy">♡　Күні, уақыты және мекенжайын көшіру</button>
 <button class="action secondary" id="calendar" type="button" data-i18n="calendar">Күнтізбеге қосу</button>
 </div>
-<div class="notice" id="notice" role="status" aria-live="polite"></div><button class="scroll-hint" id="scrollHint" type="button" hidden aria-label="Scroll to invitation actions">⌄</button>
+<p class="notice" id="notice" role="status" aria-live="polite"></p>
+<button class="scroll-hint" id="scrollHint" type="button" hidden aria-label="Төменге өту">⌄</button>
 </section>
 </main>
-<button class="sound" id="sound" type="button" aria-label="Toggle music">♫</button>
-<footer data-i18n="footer">БАХТИЯР &amp; НҰРИЛА · WITH LOVE</footer>
+<footer data-i18n="footer">Бахтияр &amp; Нұрила · Махаббатпен</footer>
 </div>
 </body>
 </html>
