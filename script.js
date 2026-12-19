@@ -10,8 +10,8 @@ ru:{coverNames:"Бахтияр & Нурила",coverText:"Приглашаем �
 };
 /* Адрес воркера (без токена!). После деплоя замените YOUR-SUBDOMAIN и обновите connect-src в index.html. */
 const RSVP_ENDPOINT="https://invitati0n.invitationr.workers.dev/rsvp";
-Object.assign(translations.kk,{rsvpTitle:"Біз сізді күтеміз ♡",rsvpSub:"Қатысуыңызды растауыңызды сұраймыз",nameLabel:"Аты-жөніңіз (ФИО)",guestsLabel:"Қанша адам келесіздер?",namePh:"Мысалы: Асанов Әли",rsvpSubmit:"♡　Я буду",rsvpUpdate:"♡　Жауапты жаңарту",sending:"Жіберілуде…",sent:"Рахмет! Жауабыңыз қабылданды ✓",updated:"Жауабыңыз жаңартылды ✓",sameAnswer:"Бұл жауап бұрыннан сақталған ✓",badName:"Аты-жөніңізді толық жазыңыз (тек әріптер).",rsvpError:"Жіберу мүмкін болмады. Қайта көріңіз.",rateLimited:"Тым жиі жіберілді. Сәл күтіп, қайта көріңіз."});
-Object.assign(translations.ru,{rsvpTitle:"Мы вас ждём ♡",rsvpSub:"Просим подтвердить ваше присутствие",nameLabel:"Ваше ФИО",guestsLabel:"Сколько человек придёт?",namePh:"Например: Асанов Али",rsvpSubmit:"♡　Я буду",rsvpUpdate:"♡　Обновить ответ",sending:"Отправляем…",sent:"Спасибо! Ваш ответ получен ✓",updated:"Ответ обновлён ✓",sameAnswer:"Такой ответ уже сохранён ✓",badName:"Укажите ФИО полностью (только буквы).",rsvpError:"Не удалось отправить. Попробуйте ещё раз.",rateLimited:"Слишком много попыток. Подождите немного и попробуйте снова."});
+Object.assign(translations.kk,{cueText:"Төмен жылжытыңыз — қатысуыңызды растаңыз",rsvpTitle:"Біз сізді күтеміз ♡",rsvpSub:"Қатысуыңызды растауыңызды сұраймыз",nameLabel:"Аты-жөніңіз (ФИО)",guestsLabel:"Қанша адам келесіздер?",namePh:"Мысалы: Асанов Әли",rsvpSubmit:"♡　Я буду",rsvpUpdate:"♡　Жауапты жаңарту",sending:"Жіберілуде…",sent:"Рахмет! Жауабыңыз қабылданды ✓",updated:"Жауабыңыз жаңартылды ✓",sameAnswer:"Бұл жауап бұрыннан сақталған ✓",badName:"Аты-жөніңізді толық жазыңыз (тек әріптер).",rsvpError:"Жіберу мүмкін болмады. Қайта көріңіз.",rateLimited:"Тым жиі жіберілді. Сәл күтіп, қайта көріңіз."});
+Object.assign(translations.ru,{cueText:"Листайте вниз — подтвердите присутствие",rsvpTitle:"Мы вас ждём ♡",rsvpSub:"Просим подтвердить ваше присутствие",nameLabel:"Ваше ФИО",guestsLabel:"Сколько человек придёт?",namePh:"Например: Асанов Али",rsvpSubmit:"♡　Я буду",rsvpUpdate:"♡　Обновить ответ",sending:"Отправляем…",sent:"Спасибо! Ваш ответ получен ✓",updated:"Ответ обновлён ✓",sameAnswer:"Такой ответ уже сохранён ✓",badName:"Укажите ФИО полностью (только буквы).",rsvpError:"Не удалось отправить. Попробуйте ещё раз.",rateLimited:"Слишком много попыток. Подождите немного и попробуйте снова."});
 function applyLanguage(){
  const data=translations[lang];document.documentElement.lang=lang;
  document.querySelectorAll("[data-i18n]").forEach(el=>{const value=data[el.dataset.i18n];if(value!==undefined)el.innerHTML=value});
@@ -47,7 +47,7 @@ function openLetter(){
  window.setTimeout(()=>flap.classList.add("open"),350);
  window.setTimeout(()=>paper.classList.add("rising"),750);
  window.setTimeout(()=>wrap.classList.add("falling"),3850);
- window.setTimeout(()=>{actions.classList.add("visible");scrollHint.hidden=false},5050);
+ window.setTimeout(()=>{actions.classList.add("visible");window.setTimeout(showCue,600)},5050);
 }
 intro.addEventListener("click",begin);
 wrap.addEventListener("pointerdown",event=>{if(!started){begin();return}if(opened)return;dragStart=event.clientY});
@@ -110,6 +110,12 @@ rsvpForm.addEventListener("submit",async event=>{
  }catch(error){rsvpNotice.textContent=d.rsvpError+" ["+code+"]"}
  finally{window.clearTimeout(timer);rsvpSubmit.disabled=false}
 });
+/* ---------- Подсказка «листайте вниз» к форме ---------- */
+const cue=$("scrollCue");let cueDone=false;
+function showCue(){if(cueDone||!cue)return;cue.hidden=false;window.requestAnimationFrame(()=>cue.classList.add("visible"))}
+function hideCue(){cueDone=true;if(!cue)return;cue.classList.remove("visible");window.setTimeout(()=>{cue.hidden=true},500)}
+if("IntersectionObserver" in window)new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))hideCue()},{threshold:.3}).observe(rsvpForm);
+cue.addEventListener("click",()=>{hideCue();rsvpForm.scrollIntoView({behavior:"smooth",block:"center"})});
 scrollHint.addEventListener("click",()=>actions.scrollIntoView({behavior:"smooth",block:"center"}));
 window.addEventListener("pagehide",()=>{if(musicTimer)window.clearInterval(musicTimer);if(audioCtx&&audioCtx.state!=="closed")audioCtx.close().catch(()=>{})});
 })();
