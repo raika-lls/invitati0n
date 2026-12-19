@@ -96,16 +96,18 @@ rsvpForm.addEventListener("submit",async event=>{
  if(name.length<2||name.length>80||!NAME_RE.test(name)){rsvpName.setAttribute("aria-invalid","true");rsvpNotice.textContent=d.badName;rsvpName.focus();return}
  rsvpSubmit.disabled=true;rsvpNotice.textContent=d.sending;
  const controller=new AbortController(),timer=window.setTimeout(()=>controller.abort(),12000);
+ let code="network";
  try{
   const res=await fetch(RSVP_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,guests,clientId:getClientId(),website:$("rsvpWebsite").value}),signal:controller.signal,credentials:"omit",referrerPolicy:"no-referrer"});
-  if(res.status===429){rsvpNotice.textContent=d.rateLimited;return}
   const out=await res.json().catch(()=>({}));
+  code=res.status+(out&&out.error?" "+out.error:"");
+  if(res.status===429){rsvpNotice.textContent=d.rateLimited;return}
   if(!res.ok||!out.ok)throw new Error("rsvp failed");
   const wasSent=!!store.get("rsvpSent");
   store.set("rsvpSent","1");store.set("rsvpName",name);store.set("rsvpGuestsValue",String(guests));
   rsvpNotice.textContent=out.updated===false&&wasSent?d.sameAnswer:(out.updated?d.updated:d.sent);
   setSubmitLabel();
- }catch(error){rsvpNotice.textContent=d.rsvpError}
+ }catch(error){rsvpNotice.textContent=d.rsvpError+" ["+code+"]"}
  finally{window.clearTimeout(timer);rsvpSubmit.disabled=false}
 });
 scrollHint.addEventListener("click",()=>actions.scrollIntoView({behavior:"smooth",block:"center"}));
