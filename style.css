@@ -10,6 +10,7 @@ button{font:inherit;-webkit-tap-highlight-color:transparent}
 .music-icon{font-size:17px;line-height:1}
 .stage{min-height:100vh;min-height:100svh;min-height:100dvh;display:grid;place-items:center;position:relative;padding:68px 15px 28px;isolation:isolate;overflow:hidden}
 .stage:before{content:"";position:absolute;width:min(88vw,470px);aspect-ratio:1;border-radius:50%;background:#b16b7118;filter:blur(55px);pointer-events:none}
+.bg-hands{position:absolute;left:0;bottom:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;pointer-events:none;user-select:none;-webkit-user-select:none}
 .intro{position:absolute;z-index:8;width:min(90vw,430px);padding:18px 12px;text-align:center;transition:opacity .55s ease,transform .55s ease}
 .intro.hidden{opacity:0;transform:translateY(-13px) scale(.98);pointer-events:none}
 .eyebrow{margin:0 0 15px;color:#d8bd91;font-size:12px;font-weight:400;letter-spacing:.04em}
@@ -27,15 +28,20 @@ button{font:inherit;-webkit-tap-highlight-color:transparent}
 .paper.rising{z-index:8;visibility:visible;opacity:1;clip-path:inset(0 0 0 0);transform:translateY(0);box-shadow:0 18px 55px #0007}
 .lace{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:18px;color:#98734f;font-size:23px;line-height:1}
 .lace i{font-style:normal;font-size:17px}
-.lace-top{margin-bottom:12px}
-.lace-bottom{margin-top:13px}
+.lace-top{margin-bottom:8px}
+.lace-bottom{margin-top:9px}
 .small{position:relative;z-index:2;margin:0 0 5px;color:#947b58;font-size:10px;font-weight:500;letter-spacing:.045em;line-height:1.5}
 .paper h2{position:relative;z-index:2;margin:3px 0;color:#562a2b;font-family:"Noto Serif",Georgia,serif;font-size:clamp(29px,7.5vw,40px);font-weight:500;font-style:italic;line-height:1.2;letter-spacing:-.035em}
 .ornament{position:relative;z-index:2;margin:1px 0 5px;color:#aa9069;font-size:22px;line-height:1}
+.rings{position:relative;z-index:2;width:72px;height:36px;margin:0 0 3px;perspective:360px}
+.rings-svg{display:block;width:100%;height:100%;overflow:visible;transform-style:preserve-3d;animation:ringsSpin 8s cubic-bezier(.45,.05,.55,.95) infinite;filter:drop-shadow(0 2px 3px #6b4a2a44)}
+.ring-spark{transform-box:fill-box;transform-origin:center;animation:ringSpark 2.4s ease-in-out infinite}
+@keyframes ringsSpin{0%{transform:rotateY(0)}100%{transform:rotateY(360deg)}}
+@keyframes ringSpark{0%,100%{opacity:.2;transform:scale(.5)}50%{opacity:1;transform:scale(1.15)}}
 .message{position:relative;z-index:2;max-width:330px;margin:0 auto;color:#523a32;font-size:clamp(12px,3.1vw,14px);font-weight:400;line-height:1.75;text-wrap:pretty}
 .names{position:relative;z-index:2;margin:12px 0 4px;color:#71343a;font-family:"Noto Serif",Georgia,serif;font-size:clamp(27px,7vw,37px);font-weight:500;font-style:italic;line-height:1.2;letter-spacing:-.035em}
 .names span{font-size:.78em;font-style:normal}
-.rule{position:relative;z-index:2;width:54px;height:1px;margin:9px auto 10px;background:#b79a68}
+.rule{position:relative;z-index:2;width:54px;height:1px;margin:7px auto 8px;background:#b79a68}
 .details{position:relative;z-index:2;width:min(100%,320px);margin:0 auto;color:#4b342e;font-size:clamp(11px,2.8vw,13px);line-height:1.55}
 .detail{display:grid;grid-template-columns:90px minmax(0,1fr);align-items:start;gap:9px;margin:5px 0;text-align:left}
 .detail span{color:#947c59;font-size:10px;font-weight:500;line-height:1.6}
@@ -95,6 +101,6 @@ footer{padding:0 12px max(18px,env(safe-area-inset-bottom));color:#b08e7b;text-a
 .desktop-note{display:none}
 @media (hover:hover) and (pointer:fine) and (min-width:700px){body{display:grid;place-items:center;padding:24px}.desktop-note{display:block;max-width:440px;padding:30px;border:1px solid #9b745e;border-radius:18px;background:#2a0709;color:#ead8bd;text-align:center;line-height:1.8}.mobile-app{display:none}}
 @media(max-width:390px){.envelope-wrap{width:min(90vw,370px);height:clamp(420px,68svh,560px)}.paper{left:3%;width:94%;padding:18px 15px 14px}.detail{grid-template-columns:78px minmax(0,1fr);gap:7px}.detail span{font-size:9px}.details{font-size:11px}.message{font-size:12px;line-height:1.62}.names{margin:8px 0 3px}.sign{margin-top:10px;font-size:19px}.lace-top{margin-bottom:8px}.lace-bottom{margin-top:8px}}
-@media(max-height:720px){.stage{padding-top:58px;padding-bottom:14px}.envelope-wrap{height:min(66svh,520px);min-height:390px}.paper{padding-top:15px;padding-bottom:12px}.paper h2{font-size:clamp(27px,6.5vw,36px)}.message{font-size:11px;line-height:1.5}.names{font-size:clamp(25px,6vw,33px);margin:7px 0 2px}.detail{margin:3px 0}.sign{margin-top:8px;font-size:19px}.lace{font-size:19px}}
-@media(orientation:landscape) and (max-height:520px){.stage{min-height:100svh;padding-top:54px}.envelope-wrap{width:min(66vw,390px);height:78svh;max-height:78svh}.paper{padding:10px 15px}.small{font-size:8px}.paper h2{font-size:25px}.message{font-size:10px}.names{font-size:25px}.details{font-size:10px}.detail{margin:1px 0}.sign{font-size:17px;margin-top:5px}.lace{font-size:16px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(max-height:720px){.rings{width:56px;height:28px;margin:0 0 2px}.stage{padding-top:58px;padding-bottom:14px}.envelope-wrap{height:min(66svh,520px);min-height:390px}.paper{padding-top:15px;padding-bottom:12px}.paper h2{font-size:clamp(27px,6.5vw,36px)}.message{font-size:11px;line-height:1.5}.names{font-size:clamp(25px,6vw,33px);margin:7px 0 2px}.detail{margin:3px 0}.sign{margin-top:8px;font-size:19px}.lace{font-size:19px}}
+@media(orientation:landscape) and (max-height:520px){.rings{width:48px;height:24px;margin:0 0 2px}.stage{min-height:100svh;padding-top:54px}.envelope-wrap{width:min(66vw,390px);height:78svh;max-height:78svh}.paper{padding:10px 15px}.small{font-size:8px}.paper h2{font-size:25px}.message{font-size:10px}.names{font-size:25px}.details{font-size:10px}.detail{margin:1px 0}.sign{font-size:17px;margin-top:5px}.lace{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.rings-svg,.ring-spark{animation:none!important}*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
