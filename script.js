@@ -23,23 +23,21 @@ function applyLanguage(){
 languageBtn.addEventListener("click",()=>{lang=lang==="kk"?"ru":"kk";applyLanguage()});
 applyLanguage();
 function updateSoundButton(){soundLabel.textContent=musicMuted?translations[lang].soundOff:translations[lang].soundOn;soundBtn.setAttribute("aria-label",musicMuted?"Музыканы қосу":"Музыканы өшіру")}
-function playNote(f,t,d,v){
- const oscillator=audioCtx.createOscillator(),gain=audioCtx.createGain();
- oscillator.type="sine";oscillator.frequency.setValueAtTime(f,t);
- gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(v,t+.18);gain.gain.exponentialRampToValueAtTime(.0001,t+d);
- oscillator.connect(gain);gain.connect(master);oscillator.start(t);oscillator.stop(t+d+.04);
-}
+const MUSIC_VOLUME=.45;
+let song=null;
 function startMusic(){
  try{
-  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-  audioCtx=audioCtx||new AC();if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});
-  if(master)return;
-  master=audioCtx.createGain();master.gain.value=musicMuted?0:.012;master.connect(audioCtx.destination);
-  const chords=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]],melody=[523.25,493.88,440,392,440,523.25,587.33,523.25,440,392,349.23,392];let step=0;
-  const phrase=()=>{if(!audioCtx||!master)return;const now=audioCtx.currentTime;chords[step%4].forEach((f,i)=>playNote(f,now+i*.16,3.8,.018));playNote(melody[step%melody.length],now+.45,2.8,.026);step++};
-  phrase();musicTimer=window.setInterval(phrase,3800);
+  if(!song){
+   song=new Audio("music.mp3");song.loop=true;song.preload="auto";song.volume=MUSIC_VOLUME;
+   const AC=window.AudioContext||window.webkitAudioContext;
+   if(AC){try{audioCtx=new AC();master=audioCtx.createGain();master.gain.value=MUSIC_VOLUME;audioCtx.createMediaElementSource(song).connect(master);master.connect(audioCtx.destination);song.volume=1}catch(e){audioCtx=null;master=null;song.volume=MUSIC_VOLUME}}
+  }
+  if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});
+  if(master)master.gain.setTargetAtTime(MUSIC_VOLUME,audioCtx.currentTime,.4);
+  song.play().catch(()=>{});
  }catch(error){/* Audio is optional; the invitation remains usable. */}
 }
+function stopMusic(){if(master&&audioCtx){master.gain.setTargetAtTime(0,audioCtx.currentTime,.2);window.setTimeout(()=>{if(musicMuted&&song)song.pause()},700)}else if(song)song.pause()}
 function begin(){if(started)return;started=true;intro.classList.add("hidden");wrap.classList.add("show");if(!musicMuted)startMusic();window.setTimeout(()=>{if(!opened)hint.classList.add("visible")},750)}
 function openLetter(){
  if(!started){begin();return}if(opened)return;opened=true;hint.classList.remove("visible");
@@ -56,8 +54,7 @@ wrap.addEventListener("pointercancel",()=>{dragStart=null});
 wrap.addEventListener("click",()=>{if(started&&!opened)openLetter()});
 soundBtn.addEventListener("click",()=>{
  musicMuted=!musicMuted;
- if(!musicMuted){startMusic();if(audioCtx&&master)master.gain.setTargetAtTime(.012,audioCtx.currentTime,.25)}
- else if(audioCtx&&master)master.gain.setTargetAtTime(0,audioCtx.currentTime,.25);
+ if(!musicMuted)startMusic();else stopMusic();
  updateSoundButton();
 });
 async function copyText(text){
@@ -117,5 +114,6 @@ function hideCue(){cueDone=true;if(!cue)return;cue.classList.remove("visible");w
 if("IntersectionObserver" in window)new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))hideCue()},{threshold:.3}).observe(rsvpForm);
 cue.addEventListener("click",()=>{hideCue();rsvpForm.scrollIntoView({behavior:"smooth",block:"center"})});
 scrollHint.addEventListener("click",()=>actions.scrollIntoView({behavior:"smooth",block:"center"}));
-window.addEventListener("pagehide",()=>{if(musicTimer)window.clearInterval(musicTimer);if(audioCtx&&audioCtx.state!=="closed")audioCtx.close().catch(()=>{})});
+document.addEventListener("visibilitychange",()=>{if(!song)return;if(document.hidden)song.pause();else if(started&&!musicMuted)startMusic()});
+window.addEventListener("pagehide",()=>{if(song)song.pause();if(audioCtx&&audioCtx.state!=="closed")audioCtx.close().catch(()=>{})});
 })();
