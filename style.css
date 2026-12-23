@@ -80,7 +80,8 @@ button{font:inherit;-webkit-tap-highlight-color:transparent}
 .notice{min-height:20px;margin:10px 0 0;color:#e4cfad;font-size:12px;line-height:1.5}
 .rsvp{width:min(100%,350px);margin:6px auto 22px;padding:22px 18px 16px;border:1px solid #9b745e88;border-radius:22px;background:#2a070b99;text-align:left}
 .rsvp-title{margin:0;text-align:center;color:#f4e8d4;font-size:22px;font-style:italic;font-weight:500;line-height:1.3}
-.rsvp-sub{margin:6px 0 16px;text-align:center;color:#ddcbb1;font-size:12px;line-height:1.6}
+.rsvp-sub{margin:6px 0 6px;text-align:center;color:#ddcbb1;font-size:12px;line-height:1.6}
+.rsvp-note{margin:0 0 16px;text-align:center;color:#c9b595;font-size:10px;line-height:1.5;letter-spacing:.2px;opacity:.85}
 .field{display:block;margin:0 0 13px}
 .field span{display:block;margin:0 0 6px;color:#d8bd91;font-size:11px;font-weight:500;letter-spacing:.03em}
 .field input,.field select{width:100%;height:46px;padding:0 14px;border:1px solid #b99a70;border-radius:14px;background:#f0e4ce;color:#452027;font:400 16px "Noto Serif",Georgia,serif;appearance:none;-webkit-appearance:none}
